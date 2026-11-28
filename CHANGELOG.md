@@ -11,6 +11,21 @@ early entries point at those instead.
 
 ---
 
+## 28 November 2026 — Take the drawing out as an SVG
+
+**File → Export as SVG** writes the schematic as a file that opens as a picture
+and reads as text: every part, wire, designator and value in it by name. The
+shapes are the ones the editor draws with, so the file and the screen agree, and
+it is vector — a print or a rasteriser gets the drawing at any size.
+
+That is the point of it beyond printing. A screenshot needs something that can
+see; a drawing in plain text can be read, diffed, and checked against a netlist
+by anything that can read a file.
+
+[#114](https://github.com/Agustin-Delgado/repath/pull/114)
+
+---
+
 ## 28 November 2026 — Flip a part over
 
 **H flips the selection left to right, and Shift+H top to bottom**, from the
