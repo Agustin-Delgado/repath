@@ -402,24 +402,42 @@ export function buildConnectivity(
  * nets does not answer that: a tidy that splits one net in two and merges two
  * others arrives at the same total, and a tidy that shorts two nets together
  * arrives at a smaller one — which reads as an improvement.
- *
  * Pins rather than points, because pins are what the circuit is made of and they
  * are exactly what tidying leaves alone. The points move: a junction gains one, a
  * redundant corner loses one, and comparing those would report a difference on
  * every successful tidy.
+ *
+ * `label` renames a pin before it is compared, which is how flipping a resistor is
+ * allowed to swap its two ends: give an interchangeable part one name for both its
+ * pins and the swap stops being a difference. A part whose ends are not the same
+ * piece of metal is left alone, because for it the swap is a different circuit.
  */
-export function pinPartition(connectivity: Connectivity): string {
+export function pinPartition(
+	connectivity: Connectivity,
+	label: (pin: string) => string = (pin) => pin
+): string {
 	const byNet = new Map<number, string[]>();
 	for (const [pin, net] of connectivity.netOfPin) {
+		const named = label(pin);
 		const list = byNet.get(net);
-		if (list) list.push(pin);
-		else byNet.set(net, [pin]);
+		if (list) list.push(named);
+		else byNet.set(net, [named]);
 	}
 	return [...byNet.values()]
 		.map((pins) => pins.sort().join(' '))
 		.sort()
 		.join(' | ');
 }
+
+/**
+ * Parts whose two ends are the same piece of metal.
+ *
+ * Swapping their leads is not a different circuit: a resistor is a resistor the
+ * other way round, and so are the plates of a capacitor. Everything else — a
+ * diode, a transistor, a source, a polarised capacitor — has ends that mean
+ * something, and a swap there is a reconnection.
+ */
+export const SWAPPABLE = new Set(['resistor', 'capacitor', 'varcap', 'inductor', 'fuse', 'lamp']);
 
 /**
  * Something a change put on one net when it was on two, unless the join

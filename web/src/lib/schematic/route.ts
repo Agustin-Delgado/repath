@@ -29,7 +29,7 @@ import { snapTo, type Vec2 } from '$lib/canvas';
 import {
 	definitionFor,
 	pointKey,
-	rotatePoint,
+	transformPoint,
 	simplifyPath,
 	wireSegments,
 	type Point,
@@ -284,7 +284,7 @@ function buildObstacles(schematic: Schematic, options: RouteOptions, region?: Re
 			}
 		}
 		for (const pin of def.pins) {
-			const offset = rotatePoint(pin.x, pin.y, instance.rotation);
+			const offset = transformPoint(pin.x, pin.y, instance.rotation, instance.mirrored);
 			const at = cell(
 				Math.round((instance.x + offset.x) / grid),
 				Math.round((instance.y + offset.y) / grid)
@@ -293,7 +293,7 @@ function buildObstacles(schematic: Schematic, options: RouteOptions, region?: Re
 			// obstacles: a part on the move still has leads that point somewhere,
 			// and the wire chasing it should still meet them end on.
 			const lead = leadDirection(pin);
-			const facing = rotatePoint(lead.x, lead.y, instance.rotation);
+			const facing = transformPoint(lead.x, lead.y, instance.rotation, instance.mirrored);
 			obstacles.leads.set(at, { x: Math.round(facing.x), y: Math.round(facing.y) });
 			obstacles.touch.add(at);
 		}
@@ -304,7 +304,7 @@ function buildObstacles(schematic: Schematic, options: RouteOptions, region?: Re
 			{ x: def.box.x + def.box.w, y: def.box.y },
 			{ x: def.box.x, y: def.box.y + def.box.h },
 			{ x: def.box.x + def.box.w, y: def.box.y + def.box.h }
-		].map((c) => rotatePoint(c.x, c.y, instance.rotation));
+		].map((c) => transformPoint(c.x, c.y, instance.rotation, instance.mirrored));
 
 		// Shrink by a whisker: the box includes the pin leads, and a route has to
 		// be able to reach a pin without paying the body penalty to get there.

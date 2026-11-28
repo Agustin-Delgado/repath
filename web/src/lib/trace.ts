@@ -46,7 +46,7 @@
  * from the recording before the step everyone was looking at.
  */
 
-import type { Point, Rotation } from './schematic/model';
+import type { MirrorAxis, Point, Rotation } from './schematic/model';
 
 /** A wire, as a trace refers to it: the two ends it had at the time. */
 export type WireRef = string;
@@ -63,6 +63,7 @@ export type Step =
 	| { op: 'segment'; wire: WireRef; index: number; dx: number; dy: number }
 	| { op: 'delete'; parts: string[]; wires: WireRef[] }
 	| { op: 'rotate'; parts: string[]; wires: WireRef[] }
+	| { op: 'mirror'; axis: MirrorAxis; parts: string[]; wires: WireRef[] }
 	| { op: 'param'; part: string; key: string; value: number | string }
 	| { op: 'import'; source: string }
 	| { op: 'unimport'; name: string }
@@ -219,6 +220,8 @@ function format(step: Step): string {
 			return `delete ${list(step.parts)} ${wireList(step.wires)}`;
 		case 'rotate':
 			return `rotate ${list(step.parts)} ${wireList(step.wires)}`;
+		case 'mirror':
+			return `mirror ${step.axis} ${list(step.parts)} ${wireList(step.wires)}`;
 		case 'param':
 			return `param ${quote(step.part)} ${step.key} ${flatten(step.value)}`;
 		case 'import':
@@ -342,6 +345,13 @@ function read(op: string, rest: string[]): Step {
 		case 'delete':
 		case 'rotate':
 			return { op, parts: names(rest[0]), wires: wireNames(rest[1]) };
+		case 'mirror':
+			return {
+				op,
+				axis: rest[0] === 'v' ? 'v' : 'h',
+				parts: names(rest[1]),
+				wires: wireNames(rest[2])
+			};
 		case 'param': {
 			const value = rest.slice(2).join(' ');
 			return {

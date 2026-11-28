@@ -47,6 +47,9 @@ export type Domain = 'analog' | 'digital';
 export type PinDirection = 'in' | 'out' | 'inout';
 export type Rotation = 0 | 90 | 180 | 270;
 
+/** Which way a part was flipped: left to right, or top to bottom. */
+export type MirrorAxis = 'h' | 'v';
+
 export interface PinDef {
 	name: string;
 	/** Offset from the component origin, before rotation. */
@@ -190,6 +193,12 @@ export interface Instance {
 	x: number;
 	y: number;
 	rotation: Rotation;
+	/**
+	 * The drawing flipped left to right about the part's own centre, then turned.
+	 * Absent for a part nobody flipped, which is almost all of them: as with a
+	 * dragged label, the empty slot stays out of the file and out of a link.
+	 */
+	mirrored?: boolean;
 	params: Record<string, number | string>;
 	/**
 	 * How far each printed label was dragged from where it would sit on its
@@ -413,8 +422,42 @@ export function rotatePoint(x: number, y: number, rotation: Rotation): { x: numb
 	}
 }
 
+/**
+ * Where a point of a part's own drawing lands, mirrored and then turned.
+ *
+ * The mirror comes first, and only ever about the part's own vertical axis:
+ * with that order a turn and a flip stay independent, so a part flipped twice
+ * is back exactly where it started on whatever turn it is on, and the eight
+ * orientations come out of one more bit rather than a second table.
+ */
+export function transformPoint(
+	x: number,
+	y: number,
+	rotation: Rotation,
+	mirrored = false
+): { x: number; y: number } {
+	return rotatePoint(mirrored ? -x : x, y, rotation);
+}
+
+/**
+ * The placement a flip leaves behind.
+ *
+ * Reflecting a turned part is the same as reflecting it and turning it the
+ * other way — `R(r)·F = F·R(-r)` — so the turn has to come back the other way
+ * for the drawing to land where the eye expects it. A flip top to bottom is
+ * that same reflection with half a turn after it.
+ */
+export function flipPlacement(
+	rotation: Rotation,
+	mirrored: boolean,
+	axis: MirrorAxis
+): { rotation: Rotation; mirrored: boolean } {
+	const turned = axis === 'h' ? -rotation : 180 - rotation;
+	return { rotation: (((turned % 360) + 360) % 360) as Rotation, mirrored: !mirrored };
+}
+
 export function pinPosition(instance: Instance, pin: PinDef): { x: number; y: number } {
-	const r = rotatePoint(pin.x, pin.y, instance.rotation);
+	const r = transformPoint(pin.x, pin.y, instance.rotation, instance.mirrored);
 	return { x: instance.x + r.x, y: instance.y + r.y };
 }
 
