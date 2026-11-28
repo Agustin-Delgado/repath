@@ -824,11 +824,6 @@ export function drawSchematic(painter: Painter, view: SchematicView, visible: Re
 			instance.mirrored
 		);
 
-		painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
-			painter.strokePath(paths.stroke, { color: colour, width: 1.5 });
-			if (paths.hasFill) painter.fillPath(paths.fill, { color: colour });
-		});
-
 		// Symbol text is positioned by the rotation but drawn upright, which stays
 		// legible on a component turned on its side.
 		for (const label of symbolGeometry(instance.kind, instance.params).labels) {
