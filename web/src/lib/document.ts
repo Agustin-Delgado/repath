@@ -1,6 +1,7 @@
 import type { App } from '$lib/state.svelte';
 import { toasts } from '$lib/ui/toast/toasts.svelte';
 import { linkWarning } from '$lib/share';
+import { toSVG } from '$lib/schematic/svg';
 
 /**
  * What can be done to the drawing as a whole — save it, open one, hand over
@@ -21,6 +22,26 @@ export function saveToFile(app: App): void {
 	// same turn is a race the common browsers happen to win and Safari does
 	// not, and losing it means the Save button doing nothing at all.
 	setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/**
+ * Save the drawing as an SVG file.
+ *
+ * A picture of the circuit that is also readable as text: an agent, a diff or a
+ * person with an editor can all see what is drawn without pixels. The drawing is
+ * taken from the document rather than from the editor's current level, so a file
+ * saved inside a block is the whole circuit, as Save to file is.
+ */
+export function saveSvgToFile(app: App): void {
+	const drawing = app.toDocument().schematic;
+	const blob = new Blob([toSVG(drawing)], { type: 'image/svg+xml' });
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement('a');
+	link.href = url;
+	link.download = 'circuit.svg';
+	link.click();
+	setTimeout(() => URL.revokeObjectURL(url), 0);
+	toasts.show('Saved circuit.svg');
 }
 
 /**
