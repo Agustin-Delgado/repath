@@ -22,6 +22,7 @@ import {
 	definitionOf,
 	pinPosition,
 	rotatePoint,
+	transformPoint,
 	wireSegments,
 	type Instance,
 	type PinDef,
@@ -48,7 +49,7 @@ export function instanceBounds(instance: Instance): Rect {
 		{ x: box.x + box.w, y: box.y },
 		{ x: box.x, y: box.y + box.h },
 		{ x: box.x + box.w, y: box.y + box.h }
-	].map((c) => rotatePoint(c.x, c.y, instance.rotation));
+	].map((c) => transformPoint(c.x, c.y, instance.rotation, instance.mirrored));
 
 	let minX = Infinity;
 	let minY = Infinity;
@@ -74,8 +75,10 @@ export function instanceBounds(instance: Instance): Rect {
 export function hitInstance(instance: Instance, point: Vec2, tolerance: number): boolean {
 	const def = definitionFor(instance);
 	const box = def.body ?? def.box;
-	// Undo the placement, so the test is against the axis-aligned local box.
-	const local = rotatePoint(point.x - instance.x, point.y - instance.y, INVERSE[instance.rotation]);
+	// Undo the placement, so the test is against the axis-aligned local box. The
+	// mirror is its own inverse, so undoing it is one more negation.
+	const turned = rotatePoint(point.x - instance.x, point.y - instance.y, INVERSE[instance.rotation]);
+	const local = instance.mirrored ? { x: -turned.x, y: turned.y } : turned;
 	return (
 		local.x >= box.x - tolerance &&
 		local.x <= box.x + box.w + tolerance &&

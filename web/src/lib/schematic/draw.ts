@@ -21,6 +21,7 @@ import {
 	wireStart,
 	type ComponentDef,
 	type Instance,
+	transformPoint,
 	type LabelSlot,
 	type Rotation,
 	type Schematic,
@@ -172,14 +173,19 @@ function appendShape(target: Path2D, shape: Shape, rotation: Rotation): void {
  * `Path2D` for a symbol variant, built once and reused for every instance —
  * once per turn for the few symbols with polarity marks, which are drawn the
  * same way up whichever way their part faces.
+ *
+ * A mirrored part is always built unturned and let the canvas do both the turn
+ * and the flip, because those two do not commute: a path turned first and then
+ * flipped would be the reflection of the wrong axis.
  */
 export function symbolPaths(
 	kind: string,
 	params: Record<string, unknown>,
-	rotation: Rotation = 0
+	rotation: Rotation = 0,
+	mirrored = false
 ): SymbolPaths {
 	const geometry = symbolGeometry(kind, params);
-	const turn = turnsApart(geometry) ? rotation : 0;
+	const turn = turnsApart(geometry) && !mirrored ? rotation : 0;
 	const key = `${symbolVariant(kind, params)}@${turn}`;
 	const cached = pathCache.get(key);
 	if (cached) return cached;
@@ -724,10 +730,10 @@ export function labelPlacement(
  * turned a quarter, the place the label keeps for that (`onSide`), for the
  * one whose drawn place only makes sense along the top or bottom edge.
  */
-export function labelPosition(label: SymbolLabel, rotation: Rotation): Vec2 {
+export function labelPosition(label: SymbolLabel, rotation: Rotation, mirrored = false): Vec2 {
 	const onSide = rotation === 90 || rotation === 270;
 	const place = onSide && label.onSide ? label.onSide : label;
-	return rotatePoint(place.x, place.y, rotation);
+	return transformPoint(place.x, place.y, rotation, mirrored);
 }
 
 /** Past the ring on top of a probe's stalk, which reaches 26 from its point. */
@@ -804,7 +810,18 @@ export function drawSchematic(painter: Painter, view: SchematicView, visible: Re
 					: instance.kind === SERVO_KIND
 						? { ...instance.params, horn: 'live' }
 						: { ...instance.params, start: live ? 'closed' : 'open' },
-			instance.rotation
+			instance.rotation,
+			instance.mirrored
+		);
+
+		painter.transformed(
+			{ x: instance.x, y: instance.y },
+			instance.rotation,
+			() => {
+				painter.strokePath(paths.stroke, { color: colour, width: 1.5 });
+				if (paths.hasFill) painter.fillPath(paths.fill, { color: colour });
+			},
+			instance.mirrored
 		);
 
 		painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
@@ -815,7 +832,7 @@ export function drawSchematic(painter: Painter, view: SchematicView, visible: Re
 		// Symbol text is positioned by the rotation but drawn upright, which stays
 		// legible on a component turned on its side.
 		for (const label of symbolGeometry(instance.kind, instance.params).labels) {
-			const at = labelPosition(label, instance.rotation);
+			const at = labelPosition(label, instance.rotation, instance.mirrored);
 			painter.text(
 				label.text,
 				{ x: instance.x + at.x, y: instance.y + at.y },
@@ -860,7 +877,7 @@ export function drawSchematic(painter: Painter, view: SchematicView, visible: Re
 		// A port wears its name inside the flag: the name is the terminal.
 		if (showLabels && instance.kind === 'port') {
 			const inward = portFlow(instance) === 'out' ? 20 : -20;
-			const centre = rotatePoint(inward, 0, instance.rotation);
+			const centre = transformPoint(inward, 0, instance.rotation, instance.mirrored);
 			painter.text(
 				instance.name,
 				{ x: instance.x + centre.x, y: instance.y + centre.y },

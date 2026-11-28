@@ -724,6 +724,15 @@ export function createSelectTool(): Tool {
 					app.rotateSelection();
 					ctx.invalidate();
 					return true;
+				// Flip: H turns the part over left to right, Shift+H top to bottom.
+				// One key with a shift, because the two are the same gesture seen from
+				// a quarter turn apart and a second letter would read as unrelated.
+				case 'h':
+				case 'H':
+					if (chord) return false;
+					app.flipSelection(event.shiftKey ? 'v' : 'h');
+					ctx.invalidate();
+					return true;
 				// Plain letters as well as Ctrl+G / Ctrl+Shift+G, because a graphics
 				// driver on Windows takes Ctrl+Shift+G for itself before the page
 				// ever sees it, and a shortcut that sometimes opens a control panel
