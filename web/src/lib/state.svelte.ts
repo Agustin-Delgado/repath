@@ -141,6 +141,7 @@ import {
 	pinPartition,
 	probePin,
 	remapProbes,
+	SWAPPABLE,
 	tidiedWires,
 	unexpectedJoin,
 	liesWithin,
@@ -1632,27 +1633,45 @@ class AppState {
 	}
 
 	/**
-	 * Flip the selected parts over, bringing their wires along.
+	 * Flip the selection over, bringing its wires along.
 	 *
-	 * Each part turns over about its own centre rather than the selection's, so
-	 * the arrangement around it stays where it is: this is the other half of
-	 * turning a symbol to face the way the drawing wants it, not a way to mirror
-	 * a whole sub-circuit. A part whose leads are laid out symmetrically — a
-	 * resistor, a capacitor, a diode — moves no pin at all, and not one wire
-	 * follows it. A transistor's leads swap places on the drawing, and the wires
-	 * plugged into them follow their own pin, the same rule rotation keeps.
+	 * The whole selection is reflected about its own centre, for the reason a turn
+	 * is taken about the centre: a mirrored arrangement is a congruent figure, so
+	 * everything in it keeps its shape and its relative place and the drawing that
+	 * comes out is the one on screen, seen in a mirror. Reflecting each part about
+	 * itself instead would swap its leads under the wires and turn a redraw into a
+	 * reconnection — a transistor's collector and emitter would trade places, and
+	 * the circuit with them.
+	 *
+	 * The rule for the wires is rotation's: one plugged into a pin stays plugged
+	 * into it, so a wire whose end was on a pin that moved is routed to where that
+	 * pin now is. A part whose two ends are the same piece of metal may have them
+	 * swap without that counting as a change to the circuit.
 	 */
 	flipSelection(axis: MirrorAxis, route: RouteBetween = this.router()): void {
 		if (this.selection.length === 0 || this.dragging) return;
 		if (this.refuse()) return;
 		const chosen = new Set(this.selection);
 		const flipping = this.schematic.instances.filter((i) => chosen.has(i.id));
-		if (flipping.length === 0) return;
+		const turning = this.schematic.wires.filter((w) => chosen.has(w.id));
+		if (flipping.length === 0 && turning.length === 0) return;
 
 		this.trace.record({ op: 'mirror', axis, ...this.selectionRef() });
 		const was = this.snapshot();
 		const wasJoined = buildConnectivity(this.schematic);
 		this.checkpoint();
+
+		// Snapped, as a turn's pivot is, so an odd-sized group still lands on the
+		// lattice.
+		const xs = [...flipping.map((i) => i.x), ...turning.flatMap((w) => w.points.map((p) => p.x))];
+		const ys = [...flipping.map((i) => i.y), ...turning.flatMap((w) => w.points.map((p) => p.y))];
+		const pivot = {
+			x: snap((Math.min(...xs) + Math.max(...xs)) / 2),
+			y: snap((Math.min(...ys) + Math.max(...ys)) / 2)
+		};
+		/** The reflection about the pivot, matching `flipPlacement`'s axis. */
+		const reflect = (p: Point): Point =>
+			axis === 'h' ? { x: 2 * pivot.x - p.x, y: p.y } : { x: p.x, y: 2 * pivot.y - p.y };
 
 		const stationaryPins = new Set<string>();
 		for (const instance of this.schematic.instances) {
@@ -1662,11 +1681,33 @@ class AppState {
 				stationaryPins.add(pointKey(at.x, at.y));
 			}
 		}
+		const stationaryWires = this.schematic.wires.filter((w) => !chosen.has(w.id));
+		const wireEnds = new Set<string>();
+		for (const wire of stationaryWires) {
+			for (const index of [0, wire.points.length - 1]) {
+				wireEnds.add(pointKey(wire.points[index].x, wire.points[index].y));
+			}
+		}
+		// A pin joined to something by touching it alone — another pin, or a wire
+		// it sits on — with no wire of its own to carry along.
+		const bonded = (key: string, p: Point) =>
+			!wireEnds.has(key) &&
+			(stationaryPins.has(key) ||
+				stationaryWires.some(
+					(w) =>
+						w.points.some((q) => q.x === p.x && q.y === p.y) ||
+						wireSegments(w).some((s) => liesWithin(p.x, p.y, s.a, s.b))
+				));
 
-		// Where each pin was, and where it is now that the part is over.
+		// Where each pin was, and where it is about to be.
 		const moved = new Map<string, Point>();
+		// Joints that were made by touching become wires, as they do in a drag.
+		const bonds: Array<{ from: Point; to: Point }> = [];
 		for (const instance of flipping) {
 			const before = definitionFor(instance).pins.map((pin) => pinPosition(instance, pin));
+			const at = reflect({ x: instance.x, y: instance.y });
+			instance.x = at.x;
+			instance.y = at.y;
 			const placement = flipPlacement(instance.rotation, instance.mirrored === true, axis);
 			instance.rotation = placement.rotation;
 			if (placement.mirrored) instance.mirrored = true;
@@ -1674,11 +1715,14 @@ class AppState {
 			const after = definitionFor(instance).pins.map((pin) => pinPosition(instance, pin));
 			before.forEach((from, index) => {
 				const key = pointKey(from.x, from.y);
+				if (bonded(key, from)) bonds.push({ from, to: after[index] });
 				// A point also held by something stationary keeps its wire.
-				if (stationaryPins.has(key)) return;
-				moved.set(key, after[index]);
+				if (!stationaryPins.has(key)) moved.set(key, after[index]);
 			});
 		}
+
+		// Wires in the selection are reflected with it, keeping the group's shape.
+		for (const wire of turning) wire.points = simplifyPath(wire.points.map(reflect));
 
 		// Worked out in full before any of it is routed, so each wire is routed
 		// against where everything is going rather than where half of it was.
@@ -1698,7 +1742,16 @@ class AppState {
 			if (changed) pending.push({ wire, from: points[0], to: points[points.length - 1] });
 		}
 
-		const settling = new Set(pending.map((p) => p.wire.id));
+		for (const bond of bonds) {
+			const wire: Wire = { id: freshId(), points: [bond.from, bond.to] };
+			this.schematic.wires.push(wire);
+			pending.push({ wire, from: bond.from, to: bond.to });
+		}
+
+		// Routed one at a time, each against the ones already settled, for the
+		// reason a turn routes them that way: two of them routed against a page
+		// where the others are still in mid-air can be drawn down one column.
+		const settling = new Set([...turning.map((w) => w.id), ...pending.map((p) => p.wire.id)]);
 		for (const { wire, from, to } of pending) {
 			wire.points = simplifyPath(route(from, to, settling, wire.points));
 			settling.delete(wire.id);
@@ -1716,7 +1769,14 @@ class AppState {
 		const joined = unexpectedJoin(wasJoined, nowJoined, new Set(), stable);
 		const names = flipping.map((i) => i.name).join(', ');
 		if (this.refuseJoin(joined, was, `Flipping ${names}`)) return;
-		if (pinPartition(wasJoined) !== pinPartition(nowJoined)) {
+		const ends = (pin: string) => {
+			const [id, name] = pin.split(':');
+			const part = this.schematic.instances.find((i) => i.id === id);
+			// A resistor's two ends, a capacitor's two plates: the same metal, so a
+			// flip that swaps them has changed nothing anyone can measure.
+			return part && SWAPPABLE.has(part.kind) ? id : `${id}:${name}`;
+		};
+		if (pinPartition(wasJoined, ends) !== pinPartition(nowJoined, ends)) {
 			this.schematic = adopt(JSON.parse(was.document) as Schematic);
 			this.withdrawCheckpoint(was);
 			this.notice = `Flipping ${names} would change the connections. Move it clear first.`;
