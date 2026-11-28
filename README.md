@@ -319,6 +319,7 @@ would show you.
 | Move or edit a label | drag a part's name or value to move it clear of a wire; double-click it to type over it — a value reads the way it is said: `330` is ohms on a resistor, `330 mohm` is milliohms, `4k7`, `2.2 megohms`, `100 nanofarads` |
 | Select | click, `Shift`-click or `Ctrl`-click to add or remove one, or drag a box around things |
 | Rotate / delete | `R` / `Del` |
+| Flip | `H` turns the selection over left to right, `Shift`+`H` top to bottom. The mirror is of the drawing, wires and all, so the circuit is not reconnected; a part whose two ends mean different things — a diode, a transistor, a source — puts up a notice instead of being flipped into a different circuit |
 | Pan | middle-drag, or `Alt`-drag |
 | Zoom | scroll — `Shift`-scroll pans sideways |
 | Fit to the drawing | `F` |

@@ -63,8 +63,8 @@
 		</div>
 		<!-- Keys are no help on a touch screen; the phone bar has Rotate and Delete. -->
 		<p class="{hint} [@media(pointer:coarse)]:hidden">
-			<kbd class={kbd}>R</kbd> rotate · <kbd class={kbd}>Del</kbd> delete ·
-			<kbd class={kbd}>Ctrl</kbd>+<kbd class={kbd}>D</kbd> duplicate
+			<kbd class={kbd}>R</kbd> rotate · <kbd class={kbd}>H</kbd> flip · <kbd class={kbd}>Del</kbd>
+			delete · <kbd class={kbd}>Ctrl</kbd>+<kbd class={kbd}>D</kbd> duplicate
 		</p>
 	{:else}
 		<!--
@@ -92,7 +92,7 @@
 				<li><kbd class={kbd}>/</kbd> find part</li>
 				<li><kbd class={kbd}>Ctrl</kbd>+<kbd class={kbd}>K</kbd> find part or command</li>
 				<li>Drag from a pin: draw wire</li>
-				<li><kbd class={kbd}>R</kbd> rotate · <kbd class={kbd}>Shift</kbd>-click: place again</li>
+				<li><kbd class={kbd}>R</kbd> rotate · <kbd class={kbd}>H</kbd> flip · <kbd class={kbd}>Shift</kbd>-click: place again</li>
 				<li><kbd class={kbd}>Space</kbd> run/pause · <kbd class={kbd}>F</kbd> fit to screen</li>
 			</ul>
 		</section>
