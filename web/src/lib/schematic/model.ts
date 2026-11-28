@@ -884,6 +884,14 @@ export const CATALOG: ComponentDef[] = [
 		pins: [analog('a', -30, 0), analog('b', 30, 0)],
 		params: [
 			{ key: 'capacitance', label: 'Capacitance', unit: 'F', default: 1e-6, min: 0, nonZero: true },
+			{
+				key: 'initial_voltage',
+				label: 'Initial voltage',
+				unit: 'V',
+				default: 0,
+				description:
+					'Voltage across it when the run starts, as though it were already charged. Zero leaves the start to the operating point.'
+			},
 			tolerance(10)
 		]
 	},
@@ -896,6 +904,14 @@ export const CATALOG: ComponentDef[] = [
 		pins: [analog('a', -30, 0), analog('b', 30, 0)],
 		params: [
 			{ key: 'inductance', label: 'Inductance', unit: 'H', default: 1e-3, min: 0, nonZero: true },
+			{
+				key: 'initial_current',
+				label: 'Initial current',
+				unit: 'A',
+				default: 0,
+				description:
+					'Current through it when the run starts, as though a field were already built. Zero leaves the start to the operating point.'
+			},
 			tolerance(10)
 		]
 	},

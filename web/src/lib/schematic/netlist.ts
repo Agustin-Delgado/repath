@@ -1303,24 +1303,35 @@ function compileFresh(
 					tc1: num(instance, 'tc1', 0) * 1e-6
 				});
 				break;
-			case 'capacitor':
+			case 'capacitor': {
+				const initial = num(instance, 'initial_voltage', 0);
 				components.push({
 					type: 'capacitor',
 					name,
 					a: analogOf(instance, 'a'),
 					b: analogOf(instance, 'b'),
-					capacitance: drawn(instance, 'capacitance', num(instance, 'capacitance', 1e-6), seed)
+					capacitance: drawn(instance, 'capacitance', num(instance, 'capacitance', 1e-6), seed),
+					// Pinned only when the drawing asks for it. Sent as zero, every
+					// capacitor in every circuit would start flat instead of at the
+					// operating point, which is `uic` imposed on circuits that never
+					// asked for it — a supply across two capacitors would begin from a
+					// short rather than from 9 V.
+					...(initial !== 0 ? { initial_voltage: initial } : {})
 				});
 				break;
-			case 'inductor':
+			}
+			case 'inductor': {
+				const initial = num(instance, 'initial_current', 0);
 				components.push({
 					type: 'inductor',
 					name,
 					a: analogOf(instance, 'a'),
 					b: analogOf(instance, 'b'),
-					inductance: drawn(instance, 'inductance', num(instance, 'inductance', 1e-3), seed)
+					inductance: drawn(instance, 'inductance', num(instance, 'inductance', 1e-3), seed),
+					...(initial !== 0 ? { initial_current: initial } : {})
 				});
 				break;
+			}
 			case 'varcap': {
 				const least = Math.max(num(instance, 'minimum', 10e-12), 0);
 				const most = Math.max(num(instance, 'maximum', 365e-12), least);
