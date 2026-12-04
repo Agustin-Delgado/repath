@@ -11,6 +11,45 @@ early entries point at those instead.
 
 ---
 
+## 28 November 2026 — Take the drawing out as an SVG
+
+**File → Export as SVG** writes the schematic as a file that opens as a picture
+and reads as text: every part, wire, designator and value in it by name. The
+shapes are the ones the editor draws with, so the file and the screen agree, and
+it is vector — a print or a rasteriser gets the drawing at any size.
+
+That is the point of it beyond printing. A screenshot needs something that can
+see; a drawing in plain text can be read, diffed, and checked against a netlist
+by anything that can read a file.
+
+[#114](https://github.com/Agustin-Delgado/repath/pull/114)
+
+---
+
+## 28 November 2026 — Flip a part over
+
+**H flips the selection left to right, and Shift+H top to bottom**, from the
+drawing or the command palette. Turning a symbol reaches four of the eight ways
+it can face; the other four are reflections — an LED hung under a rail, a diode
+that reads better flipped than turned, the right-hand side of a symmetric
+arrangement.
+
+**A flip changes the drawing, never the circuit.** The selection reflects about
+its own centre, wires and all, so what comes out is what was on screen seen in a
+mirror and every wire stays on the pin it was on. Where the reflection would
+rewire something — a transistor's collector and emitter trading nets, a diode's
+ends swapping — the flip is undone with a notice rather than kept. A resistor, a
+capacitor, an inductor, a fuse or a lamp has the same metal at both ends and
+flips freely, and so does any selection taken as one figure with its wires.
+
+Saved files and links carry the flip, and an older build refuses a file that has
+one rather than quietly dropping it. A single wired transistor is the one part
+that cannot be flipped on its own yet; that limitation is in `BACKLOG.md`.
+
+[#113](https://github.com/Agustin-Delgado/repath/pull/113)
+
+---
+
 ## 21 November 2026 — Shorter, plainer interface text
 
 **Every label, hint, toast and error now says what you need and stops.** Text

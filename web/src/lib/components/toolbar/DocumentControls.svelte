@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Eraser, FileDown, FolderOpen, ListOrdered, Redo2, Share2, Undo2 } from '@lucide/svelte';
+	import { Eraser, FileDown, FileImage, FolderOpen, ListOrdered, Redo2, Share2, Undo2 } from '@lucide/svelte';
 	import { Button, Menu, MenuItem, MenuSeparator, Select, ToolbarSeparator } from '$lib/ui';
 	import { SYMBOL_STANDARDS } from '$lib/schematic/symbols';
-	import { clearAndReport, copyStepsAndReport, openFromFile, saveToFile, shareAndReport } from '$lib/document';
+	import { clearAndReport, copyStepsAndReport, openFromFile, saveSvgToFile, saveToFile, shareAndReport } from '$lib/document';
 	import { app } from '$lib/state.svelte';
 
 	type Props = {
@@ -67,6 +67,12 @@
 <Menu label="File">
 	<MenuItem onAction={() => saveToFile(app)} shortcut="Ctrl+S"><FileDown /> Save to file</MenuItem>
 	<MenuItem onAction={() => openFromFile(app)} shortcut="Ctrl+O"><FolderOpen /> Open file…</MenuItem>
+	<MenuItem
+		onAction={() => saveSvgToFile(app)}
+		title="Save the drawing as an SVG file, readable as text"
+	>
+		<FileImage /> Export as SVG
+	</MenuItem>
 	<MenuSeparator />
 	<MenuItem
 		onAction={() => copyStepsAndReport(app)}

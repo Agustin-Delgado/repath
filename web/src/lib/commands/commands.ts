@@ -142,13 +142,22 @@ export function buildCommands(app: App, context: CommandContext): Command[] {
 			run: () => app.redo()
 		},
 		{
-			id: 'rotate',
-			label: 'Rotate selection',
+			id: 'flip-horizontal',
+			label: 'Flip selection left to right',
 			group: 'Edit',
-			shortcut: 'R',
-			keywords: ['turn', 'orientation'],
+			shortcut: 'H',
+			keywords: ['mirror', 'flip', 'reflect', 'orientation'],
 			available: hasSelection,
-			run: () => app.rotateSelection()
+			run: () => app.flipSelection('h')
+		},
+		{
+			id: 'flip-vertical',
+			label: 'Flip selection top to bottom',
+			group: 'Edit',
+			shortcut: 'Shift+H',
+			keywords: ['mirror', 'flip', 'reflect', 'orientation'],
+			available: hasSelection,
+			run: () => app.flipSelection('v')
 		},
 		{
 			id: 'duplicate',

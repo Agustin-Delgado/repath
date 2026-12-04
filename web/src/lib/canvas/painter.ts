@@ -237,14 +237,36 @@ export class Painter {
 		return true;
 	}
 
-	/** Run `draw` with an extra transform applied, then restore. */
-	transformed(translate: Vec2, rotationDegrees: number, draw: () => void): void {
+	/**
+	 * Run `draw` with an extra transform applied, then restore.
+	 *
+	 * `mirrored` flips the drawing left to right about its own origin, after the
+	 * turn — the same order `transformPoint` uses, so a pin, a glyph and a label
+	 * of one part cannot disagree about where the part is.
+	 */
+	transformed(translate: Vec2, rotationDegrees: number, draw: () => void, mirrored = false): void {
 		const { ctx } = this;
 		ctx.save();
 		ctx.translate(translate.x, translate.y);
 		if (rotationDegrees) ctx.rotate((rotationDegrees * Math.PI) / 180);
+		if (mirrored) ctx.scale(-1, 1);
 		draw();
 		ctx.restore();
+	}
+
+	/**
+	 * Run `draw` in a part's own frame, wherever it is placed and however it is
+	 * turned and flipped.
+	 *
+	 * Every layer that paints something on a part — its symbol, its light, its
+	 * text — goes through here, so none of them can be the one that forgot the
+	 * flip and drew a mirrored part's LED on the wrong side.
+	 */
+	placed(
+		place: { x: number; y: number; rotation: number; mirrored?: boolean },
+		draw: () => void
+	): void {
+		this.transformed(place, place.rotation, draw, place.mirrored === true);
 	}
 
 	save(): void {

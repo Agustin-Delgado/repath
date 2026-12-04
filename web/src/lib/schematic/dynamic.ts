@@ -41,6 +41,7 @@ import {
 	definitionOf,
 	pointKey,
 	rotatePoint,
+	transformPoint,
 	wireSegments,
 	wireStart,
 	type Instance,
@@ -528,7 +529,7 @@ function drawSegments(
 	const { rgb } = ledColour(instance.params.colour);
 	const ink = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
 
-	painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
+	painter.placed(instance, () => {
 		for (const [key, [x1, y1, x2, y2]] of bars) {
 			const from = { x: x1, y: y1 };
 			const to = { x: x2, y: y2 };
@@ -589,8 +590,8 @@ function drawFuse(painter: Painter, view: DynamicView, instance: Instance): void
 	const burn = view.burnouts.get(instance.id);
 	if (!burn || view.time < burn.time) return;
 	const at = { x: instance.x, y: instance.y };
-	const paths = symbolPaths(instance.kind, instance.params, instance.rotation);
-	painter.transformed(at, instance.rotation, () => {
+	const paths = symbolPaths(instance.kind, instance.params, instance.rotation, instance.mirrored);
+	painter.placed(instance, () => {
 		painter.strokePath(paths.stroke, { color: CHAR, width: 3 });
 		painter.polyline(
 			[
@@ -648,7 +649,7 @@ function drawMatrix(painter: Painter, view: DynamicView, instance: Instance): vo
 			target.arc(x, y, DOT_RADIUS, 0, Math.PI * 2);
 		}
 	}
-	painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
+	painter.placed(instance, () => {
 		painter.rect(MATRIX_FACE, { color: '#161616' });
 		painter.fillPath(off, { color: '#3d1716' });
 		// The lowest intensity is a thirty-second duty cycle, and still plainly lit.
@@ -690,7 +691,7 @@ function drawLcd(painter: Painter, view: DynamicView, instance: Instance): void 
 			}
 		}
 	}
-	painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
+	painter.placed(instance, () => {
 		painter.rect(LCD_GLASS, { color: glass });
 		painter.fillPath(off, { color: unlit });
 		// A controller left in 1-line mode shows every dot of the first line:
@@ -720,11 +721,11 @@ function drawBuzzer(painter: Painter, view: DynamicView, instance: Instance): vo
 		waves.moveTo(Math.cos(Math.PI + sweep * 0.4) * radius, 6 + Math.sin(Math.PI + sweep * 0.4) * radius);
 		waves.arc(0, 6, radius, Math.PI + sweep * 0.4, Math.PI + sweep * 1.6);
 	}
-	painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
+	painter.placed(instance, () => {
 		painter.strokePath(waves, { color: SOUND, width: 2, cap: 'round', alpha: 0.85 });
 	});
 	const size = Math.min(11 * painter.viewport.scale, 14);
-	const above = rotatePoint(0, -24, instance.rotation);
+	const above = transformPoint(0, -24, instance.rotation, instance.mirrored);
 	const note = noteName(tone.frequency);
 	painter.text(
 		`${formatWithUnit(tone.frequency, 'Hz', 3)}${note ? ` · ${note}` : ''}`,
@@ -744,7 +745,7 @@ function drawServo(painter: Painter, view: DynamicView, instance: Instance): voi
 	const frame = servoAt(view.servos.get(instance.name) ?? [], view.time);
 	const angle = frame?.angle ?? SERVO_START_ANGLE;
 	const colour = view.selection.has(instance.id) ? view.selectionColour : view.ink;
-	painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
+	painter.placed(instance, () => {
 		painter.fillPath(new Path2D(hornPath(angle)), { color: colour });
 	});
 }
@@ -754,7 +755,7 @@ function drawBars(painter: Painter, view: DynamicView, instance: Instance): void
 	const { rgb } = ledColour(instance.params.colour);
 	const ink = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
 
-	painter.transformed({ x: instance.x, y: instance.y }, instance.rotation, () => {
+	painter.placed(instance, () => {
 		for (const [i, bar] of BARS.entries()) {
 			const y = (i - 5) * 10;
 			const from = { x: -14, y };
@@ -814,7 +815,7 @@ function drawBoardLights(
 		const lit = brightness(current);
 		if (lit < 0.05) continue;
 		const { rgb } = ledColour(light.colour);
-		const turned = rotatePoint(light.x, light.y, instance.rotation);
+		const turned = transformPoint(light.x, light.y, instance.rotation, instance.mirrored);
 		const at = { x: instance.x + turned.x, y: instance.y + turned.y };
 		painter.glow(at, 8 + 22 * lit, rgb, Math.min(0.2 + lit * 0.5, 0.9));
 		painter.glow(at, (8 + 22 * lit) * 0.45, rgb, Math.min(0.25 + lit * 0.55, 1));
@@ -855,8 +856,8 @@ function drawLed(painter: Painter, view: DynamicView, instance: Instance): void 
 	// Past the moment it failed. The char is drawn first and unconditionally, so
 	// a burnt part still looks burnt when the transport is paused long after the
 	// blast has finished — the failure is a fact about the circuit, not an effect.
-	const paths = symbolPaths(instance.kind, instance.params, instance.rotation);
-	painter.transformed(at, instance.rotation, () => {
+	const paths = symbolPaths(instance.kind, instance.params, instance.rotation, instance.mirrored);
+	painter.placed(instance, () => {
 		painter.strokePath(paths.stroke, { color: CHAR, width: 3 });
 		if (paths.hasFill) painter.fillPath(paths.fill, { color: CHAR });
 		painter.polyline(
