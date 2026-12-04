@@ -35,7 +35,7 @@ You need [Rust](https://rustup.rs), [Node](https://nodejs.org) 20 or newer, and
 [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) 0.15 (`cargo install wasm-pack`).
 
 ```sh
-git clone https://github.com/Agustin-Delgado/repath.git
+git clone https://github.com/repath-sim/repath.git
 cd repath
 
 # The web app cannot even type-check without the generated bindings.

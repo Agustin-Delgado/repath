@@ -8,7 +8,7 @@
 
 A free, open source, mixed-signal circuit simulator that runs entirely in your browser.
 
-[![CI](https://github.com/Agustin-Delgado/repath/actions/workflows/ci.yml/badge.svg)](https://github.com/Agustin-Delgado/repath/actions/workflows/ci.yml)
+[![CI](https://github.com/repath-sim/repath/actions/workflows/ci.yml/badge.svg)](https://github.com/repath-sim/repath/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Engine: Rust + WebAssembly](https://img.shields.io/badge/engine-Rust%20%2B%20WebAssembly-orange.svg)](crates/repath-core)
 
@@ -58,7 +58,7 @@ You need [Rust](https://rustup.rs), [Node](https://nodejs.org) 20+, and
 [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) (`cargo install wasm-pack`).
 
 ```sh
-git clone https://github.com/Agustin-Delgado/repath.git
+git clone https://github.com/repath-sim/repath.git
 cd repath
 
 # Build the engine into the web app
