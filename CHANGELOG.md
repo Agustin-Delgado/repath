@@ -11,6 +11,26 @@ early entries point at those instead.
 
 ---
 
+## 30 November 2026 — Write and compile an Arduino sketch in the inspector
+
+**Select an Arduino Uno or an ATmega328P and write its sketch in the
+inspector.** A new chip's Sketch box starts with Blink. Compile builds it in
+your browser and loads the program onto the chip, so there is no Arduino IDE
+and no .hex file to carry across. The sketch is saved with the circuit. Wire,
+SPI, Servo, EEPROM and LiquidCrystal_I2C can be included, so the servo, the LED
+matrix and the 16×2 LCD can be driven from a sketch. The first Compile
+downloads the compiler, about 7 MB; after that a sketch builds in under a
+second. Compiling builds for a 16 MHz Uno; at another clock, load a .hex.
+
+Each Arduino Uno example carries the sketch it runs, so Compile on an example
+builds that example's own program. Set `VITE_COMPILER_URL`
+when building to load the compiler from another address than the site's own
+`/avr/`; the host must allow cross-origin reads.
+
+[#111](https://github.com/Agustin-Delgado/repath/pull/111)
+
+---
+
 ## 21 November 2026 — Shorter, plainer interface text
 
 **Every label, hint, toast and error now says what you need and stops.** Text

@@ -2243,7 +2243,7 @@ class AppState {
 	 * `first` starts the turn, and only it costs an undo step; the trace keeps
 	 * where the turn ended. Returns why it was refused, or null.
 	 */
-	turn(id: string, key: string, value: number, first: boolean): string | null {
+	turn(id: string, key: string, value: number | string, first: boolean): string | null {
 		const instance = this.schematic.instances.find((i) => i.id === id);
 		if (!instance) return null;
 		const param = definitionFor(instance).params.find((p) => p.key === key);

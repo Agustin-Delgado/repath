@@ -5,19 +5,24 @@
 	"type": "module",
 	"scripts": {
 		"wasm": "wasm-pack build ../crates/repath-wasm --release --target web --out-dir ../../web/src/lib/wasm --out-name repath",
+		"avr": "node scripts/copy-avr.mjs",
+		"predev": "npm run avr -- development",
 		"dev": "vite dev",
+		"prebuild": "npm run avr -- production",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"pretest": "npm run avr -- test",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:e2e": "vite build && playwright test"
+		"test:e2e": "npm run build && playwright test"
 	},
 	"devDependencies": {
 		"@fontsource-variable/geist": "^5.3.0",
 		"@fontsource-variable/geist-mono": "^5.3.0",
+		"@horang-corp/avr-gcc-wasm": "0.2.0",
 		"@human-kit/ui": "^1.5.3",
 		"@lucide/svelte": "^1.47.0",
 		"@playwright/test": "^1.62.1",
