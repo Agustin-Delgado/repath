@@ -9,6 +9,7 @@ import type { Instance, Schematic } from './schematic/model';
 import { defaultParams, definitionOf } from './schematic/model';
 import { SEGMENTS } from './schematic/led';
 import { intelHex } from './schematic/firmware';
+import { BLINK_SKETCH, COUNT_SKETCH, KNOB_SKETCH, MATRIX_SKETCH, MELODY_SKETCH } from './example-sketches';
 import type { Analysis } from './format';
 
 export interface Example {
@@ -1048,7 +1049,7 @@ export const EXAMPLES: Example[] = [
 						name: 'U1',
 						x: 500,
 						y: 300,
-						params: { firmware: intelHex(BLINK_PROGRAM.flatMap(([words]) => words)) }
+						params: { firmware: intelHex(BLINK_PROGRAM.flatMap(([words]) => words)), sketch: BLINK_SKETCH }
 					},
 					{ kind: 'supply', name: 'PWR1', x: 400, y: 270, params: { voltage: 5 } },
 					{ kind: 'supply', name: 'PWR2', x: 660, y: 320, params: { voltage: 5 } },
@@ -1115,7 +1116,7 @@ export const EXAMPLES: Example[] = [
 						name: 'U1',
 						x: 500,
 						y: 400,
-						params: { firmware: intelHex(BLINK_PROGRAM.flatMap(([words]) => words)) }
+						params: { firmware: intelHex(BLINK_PROGRAM.flatMap(([words]) => words)), sketch: BLINK_SKETCH }
 					},
 					{ kind: 'resistor', name: 'R1', x: 450, y: 100, params: { resistance: 330 } },
 					{ kind: 'led', name: 'D1', x: 540, y: 100, params: { colour: 'red' } },
@@ -1159,7 +1160,7 @@ export const EXAMPLES: Example[] = [
 						name: 'U1',
 						x: 500,
 						y: 400,
-						params: { firmware: intelHex(MATRIX_PROGRAM.flatMap(([words]) => words)) }
+						params: { firmware: intelHex(MATRIX_PROGRAM.flatMap(([words]) => words)), sketch: MATRIX_SKETCH }
 					},
 					{ kind: 'max7219', name: 'MX1', x: 200, y: 0 },
 					{ kind: 'supply', name: 'PWR1', x: 40, y: -30, params: { voltage: 5 } },
@@ -1208,7 +1209,7 @@ export const EXAMPLES: Example[] = [
 						name: 'U1',
 						x: 500,
 						y: 400,
-						params: { firmware: intelHex(MELODY_PROGRAM.flatMap(([words]) => words)) }
+						params: { firmware: intelHex(MELODY_PROGRAM.flatMap(([words]) => words)), sketch: MELODY_SKETCH }
 					},
 					{ kind: 'buzzer', name: 'BZ1', x: 450, y: 110 },
 					{ kind: 'ground', name: 'GND1', x: 500, y: 150 },
@@ -1232,7 +1233,7 @@ export const EXAMPLES: Example[] = [
 		build: () =>
 			build(
 				[
-					{ kind: 'ic:ArduinoUno', name: 'U1', x: 500, y: 400, params: { firmware: intelHex(KNOB_PROGRAM.flatMap(([words]) => words)) } },
+					{ kind: 'ic:ArduinoUno', name: 'U1', x: 500, y: 400, params: { firmware: intelHex(KNOB_PROGRAM.flatMap(([words]) => words)), sketch: KNOB_SKETCH } },
 					{ kind: 'servo', name: 'SV1', x: 700, y: 80 },
 					{ kind: 'potentiometer', name: 'RV1', x: 580, y: 700, params: { position: 0.25 } },
 					{ kind: 'ground', name: 'GND1', x: 530, y: 710 },
@@ -1340,7 +1341,7 @@ export const EXAMPLES: Example[] = [
 					name: 'U1',
 					x: 1200,
 					y: 830,
-					params: { firmware: intelHex(COUNT_PROGRAM.flatMap(([words]) => words)) }
+					params: { firmware: intelHex(COUNT_PROGRAM.flatMap(([words]) => words)), sketch: COUNT_SKETCH }
 				},
 				{ kind: 'ic:74595', name: 'U2', x: CHIP_X, y: CHIP_Y },
 				{ kind: 'display7', name: 'DS1', x: DIGIT_X, y: DIGIT_Y, params: { colour: 'red' } },

@@ -9,8 +9,8 @@
  *
  * The program is the Intel HEX file the Arduino IDE or arduino-cli writes,
  * carried by the instance as a parameter the way an EEPROM carries its
- * contents. Nothing here compiles anything: repath is a static page with no
- * toolchain behind it.
+ * contents. The inspector can also compile a sketch into one, in the browser
+ * ($lib/arduino); the simulation only ever sees the HEX.
  */
 
 import type { ChipDef } from './chips';
@@ -97,7 +97,7 @@ export const MCU_CHIPS: readonly ChipDef[] = [
 	{
 		id: 'ATmega328P',
 		role: 'microcontrollers',
-		description: 'Arduino Uno microcontroller; runs a compiled .hex',
+		description: 'Arduino Uno microcontroller; runs a sketch compiled in the inspector, or a .hex',
 		aliases: [
 			'arduino', 'uno', 'nano', 'avr', 'atmega', 'atmega328', '328p', '328',
 			'mcu', 'microcontroller', 'micro', 'sketch'
@@ -133,6 +133,6 @@ export const MCU_CHIPS: readonly ChipDef[] = [
 		optional: [...PORTS, 'RESET', 'AREF'],
 		boardNames: ARDUINO_NAMES,
 		caveat:
-			"Runs the .hex the Arduino IDE exports: the CPU, the pins and their pull-ups, interrupts, the three timers, serial in and out — type to it in the inspector — the EEPROM, erased at the start of every run, the watchdog, which resets the chip or wakes it from sleep, and analogRead(), which measures A0 to A5 against AVCC, AREF or the internal 1.1 V when its conversion samples. I²C reaches only the LCD modules wired to A4 and A5; SPI is a master on the pins, clocking D13 and D11 and reading D12, so a scope or a shift register sees every bit; a sketch that uses SPI as a slave is told so while it runs. AVCC is the converter's supply and reference, so analogRead() needs it wired, as on the real chip; the clock is set in the inspector rather than by a crystal on PB6 and PB7."
+			"Runs a sketch compiled in the inspector, or the .hex the Arduino IDE exports: the CPU, the pins and their pull-ups, interrupts, the three timers, serial in and out — type to it in the inspector — the EEPROM, erased at the start of every run, the watchdog, which resets the chip or wakes it from sleep, and analogRead(), which measures A0 to A5 against AVCC, AREF or the internal 1.1 V when its conversion samples. I²C reaches only the LCD modules wired to A4 and A5; SPI is a master on the pins, clocking D13 and D11 and reading D12, so a scope or a shift register sees every bit; a sketch that uses SPI as a slave is told so while it runs. AVCC is the converter's supply and reference, so analogRead() needs it wired, as on the real chip; the clock is set in the inspector rather than by a crystal on PB6 and PB7."
 	}
 ];
